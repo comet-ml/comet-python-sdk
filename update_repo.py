@@ -28,6 +28,20 @@ DIST_NAME = "comet-ml"
 
 # A Sentry DSN: https://<public key>@<org>.ingest[.<region>].sentry.io/<project>
 SENTRY_DSN = re.compile(r"https://[0-9a-f]+@[\w.-]*sentry\.io/\d+")
+
+# Internal details that comet-ml 3.59.0 shipped and this repo removed by hand:
+# author lines, Jira keys and links, a staging URL and a home path. Until
+# comet-python-client#2800 removes them upstream, a release can bring them
+# back, so check_internal_details() stops the sync if one appears.
+INTERNAL_DETAILS = re.compile(
+    r"^Author: "
+    r"|__author__ = .*@"
+    r"|atlassian\.net"
+    r"|\bCM-\d+\b"
+    r"|staging\.comet\.com"
+    r"|/home/[a-z]",
+    re.MULTILINE,
+)
 CONFIG_MAP = os.path.join(PACKAGE, "config", "config_map.py")
 
 
@@ -113,6 +127,30 @@ def scrub(repo):
         sys.exit(f"A Sentry DSN is still in {left}: extend scrub() to remove it")
 
 
+def check_internal_details(repo):
+    """Stop the sync if the package has internal details in it.
+
+    Nothing is committed or pushed: remove them by hand (as for 3.59.0) and
+    commit, or wait for a release with comet-python-client#2800 in it.
+    """
+    found = []
+    for root, _, files in os.walk(os.path.join(repo, PACKAGE)):
+        for name in files:
+            if not name.endswith(".py"):
+                continue
+            file_path = os.path.join(root, name)
+            with open(file_path, encoding="utf-8", errors="ignore") as fp:
+                for lineno, line in enumerate(fp, 1):
+                    if INTERNAL_DETAILS.search(line):
+                        found.append(f"{os.path.relpath(file_path, repo)}:{lineno}")
+    if found:
+        sys.exit(
+            "Internal details (author names, Jira keys, staging URL, home "
+            "paths) are in the synced package; nothing was committed:\n  "
+            + "\n  ".join(found)
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="update_repo",
@@ -140,6 +178,7 @@ def main():
 
     if args.scrub_only:
         scrub(repo)
+        check_internal_details(repo)
         return
 
     # Cheap early exit when a specific, already-synced version is requested.
@@ -167,6 +206,7 @@ def main():
             src, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
         )
     scrub(repo)
+    check_internal_details(repo)
 
     run(["git", "add", "-A", "--", PACKAGE], cwd=repo)
     staged = subprocess.run(
