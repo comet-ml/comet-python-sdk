@@ -139,7 +139,7 @@ confirm the scope with the user first.
 
 ## With the Comet MCP server
 
-comet-mcp has `list_views`, `create_javascript_panel`,
+comet-mcp (1.5 or later) has `list_views`, `create_javascript_panel`,
 `get_javascript_panel` and `update_javascript_panel`. Use them for
 JavaScript panels when the MCP is connected; use the SDK for everything else
 in this skill.

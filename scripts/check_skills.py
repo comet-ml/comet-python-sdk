@@ -17,6 +17,9 @@ Checks:
   6. Method calls on the usual receivers (`api.x(`, `experiment.x(`, ...)
      and bare `name(` calls in inline code name something that exists in the
      SDK classes, or is a known comet-mcp tool.
+  7. When comet-mcp is installed (`pip install "comet-mcp>=1.5,<2"`): MCP_TOOLS
+     is exactly the set of tools it registers, and the argument names shown in
+     `tool(arg, ...)` inline code are arguments of that tool.
 
 Exit status 1 lists every problem; 0 means the skills are consistent.
 """
@@ -213,6 +216,39 @@ def check_file(path, known, problems):
                 problem(f"`{code}`: {name}() is neither an SDK name nor a comet-mcp tool")
 
 
+def check_mcp_tools(files, problems):
+    """Check 7: MCP_TOOLS and `tool(arg, ...)` arguments against the installed
+    comet-mcp. Return its version, or None when it isn't installed."""
+    import importlib.metadata
+    import os
+
+    os.environ.setdefault("OTEL_ENABLED", "false")  # no traces.jsonl from comet-mcp
+    try:
+        from comet_mcp import tool_loader  # noqa: F401  (registers the tools)
+        from comet_mcp.utils import registry
+    except ImportError:
+        return None
+    version = importlib.metadata.version("comet-mcp")
+    schemas = {name: info["input_schema"].get("properties", {})
+               for name, info in registry._tools.items()}
+    for name in sorted(set(schemas) - MCP_TOOLS):
+        problems.append(f"MCP_TOOLS: comet-mcp {version} has a tool {name} that is not listed")
+    for name in sorted(MCP_TOOLS - set(schemas)):
+        problems.append(f"MCP_TOOLS: {name} is not a tool in comet-mcp {version}")
+    for path in files:
+        prose = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for code in re.findall(r"`([^`\n]+)`", prose):
+            for name, args in re.findall(r"(?<![\w.])([a-z_][a-z0-9_]*)\(([^()]*)\)", code):
+                if name not in schemas:
+                    continue
+                for arg in args.split(","):
+                    arg = arg.split("=")[0].strip()
+                    if arg and arg != "..." and arg not in schemas[name]:
+                        problems.append(f"{path.relative_to(ROOT)}: `{code}`: {name} has no "
+                                        f"argument {arg} in comet-mcp {version}")
+    return version
+
+
 URLS = {}
 
 
@@ -251,10 +287,13 @@ def main():
     files = sorted(SKILLS.rglob("*.md")) + [ROOT / "AGENTS.md"]
     for path in files:
         check_file(path, known, problems)
+    mcp_version = check_mcp_tools(files, problems)
     if online:
         check_urls(problems)
     source = pathlib.Path(comet_ml.__file__).resolve().parent
     print(f"Checked {len(files)} files against {source}"
+          + (f", comet-mcp {mcp_version}" if mcp_version
+             else " (comet-mcp not installed: MCP tool check skipped)")
           + (f" and {len(URLS)} external links" if online else ""))
     for p in problems:
         print("  " + p)

@@ -35,7 +35,7 @@ reading the secrets in `.claude/settings.json`:
   "mcpServers": {
     "comet-mcp": {
       "command": "uvx",
-      "args": ["comet-mcp>=1.4,<2"],
+      "args": ["comet-mcp>=1.5,<2"],
       "env": {
         "COMET_API_KEY": "${COMET_API_KEY}",
         "COMET_WORKSPACE": "${COMET_WORKSPACE}"

@@ -1,7 +1,7 @@
 ---
 name: comet-query
 description: Answer questions from a Comet server's data - find, filter and compare experiments, read metrics, curves, hyperparameters, tags, system info, logs, code and assets, list projects and workspaces, and look up registered models. Uses the Comet MCP server when connected, else comet_ml.API scripts. Use for "which run had the best val accuracy", "compare these experiments", "what learning rate did run X use", "show me the loss curve", "how many experiments are in project Y", "what changed between the last two runs", "which model version is in production". Read-only. Not for logging new runs (use comet-experiments) or building dashboards (use comet-views).
-compatibility: Written against comet_ml 3.59.0 and comet-mcp 1.4. Needs a Comet API key with read access.
+compatibility: Written against comet_ml 3.59.0 and comet-mcp 1.5. Needs a Comet API key with read access.
 metadata:
   sdk_version: "3.59.0"
 ---
@@ -17,8 +17,8 @@ against thresholds, summarizing a sweep and a project overview:
 ## Pick the route
 
 1. **Comet MCP connected** (tools named like `list_experiments`,
-   `get_experiment_summary`): use the tools. They are read-only, cached, and
-   keep large data out of the conversation.
+   `get_experiment_summary`): use the tools. The ones this skill uses are
+   read-only, cached, and keep large data out of the conversation.
 2. **No MCP, or no tool for the question**: write a short Python script with
    `comet_ml.API()` and run it. Print only what answers the question.
 
