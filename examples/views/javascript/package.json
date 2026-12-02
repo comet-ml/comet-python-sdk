@@ -1,0 +1,14 @@
+{
+  "name": "comet-javascript-panel-examples",
+  "private": true,
+  "description": "Test Comet JavaScript panels locally: npm install, then node test_panels.mjs",
+  "type": "module",
+  "scripts": {
+    "check": "node test_panels.mjs --syntax-only metric_curves.js final_metric_bars.js metric_by_parameter.js leaderboard.js per_class_report.js html_sparklines.js d3_scatter.js",
+    "test": "node test_panels.mjs metric_curves.js final_metric_bars.js metric_by_parameter.js leaderboard.js per_class_report.js html_sparklines.js d3_scatter.js"
+  },
+  "dependencies": {
+    "@comet-ml/javascript-sdk": "2.0.0",
+    "jsdom": "30.1.3"
+  }
+}

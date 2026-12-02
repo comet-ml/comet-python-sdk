@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.comet-data/
+.cometml-runs/
+node_modules/
+package-lock.json

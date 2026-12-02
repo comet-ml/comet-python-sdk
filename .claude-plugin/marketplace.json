@@ -1,0 +1,11 @@
+{
+  "name": "comet-python-sdk",
+  "owner": { "name": "Comet ML" },
+  "plugins": [
+    {
+      "name": "comet",
+      "source": "./",
+      "description": "Comet ML skills (experiments, views and panels, querying, model registry) and the Comet MCP server"
+    }
+  ]
+}

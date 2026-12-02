@@ -1,0 +1,7 @@
+{
+  "name": "comet",
+  "description": "Comet ML skills (experiments, views and panels, querying, model registry) and the Comet MCP server",
+  "author": { "name": "Comet ML" },
+  "homepage": "https://github.com/comet-ml/comet-python-sdk",
+  "license": "MIT"
+}

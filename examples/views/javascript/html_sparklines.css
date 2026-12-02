@@ -1,0 +1,6 @@
+.sparklines { font: 13px sans-serif; padding: 6px; }
+.sparklines table { border-collapse: collapse; margin-top: 6px; }
+.sparklines th { text-align: left; font-weight: 600; padding: 2px 8px; }
+.sparklines td { padding: 2px 8px; }
+.sparklines td.value { font-variant-numeric: tabular-nums; }
+#status { margin-left: 8px; color: #888; }
