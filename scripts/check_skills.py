@@ -47,7 +47,7 @@ MCP_TOOLS = {
     "get_project_logged_item_names", "find_tagged_experiments", "query_experiments",
     "experiment_spreadsheet", "get_experiment_assets", "analyze_experiment_asset",
     "list_views", "get_javascript_panel", "create_javascript_panel",
-    "update_javascript_panel",
+    "update_javascript_panel", "rank_experiments",
 }
 
 # Comet JavaScript SDK names (github.com/comet-ml/comet-javascript-sdk,
@@ -224,6 +224,11 @@ def check_mcp_tools(files, problems):
 
     os.environ.setdefault("OTEL_ENABLED", "false")  # no traces.jsonl from comet-mcp
     try:
+        import comet_mcp.utils
+        # comet-mcp 1.6 asks the server whether it supports paged queries
+        # when its tools module is imported, which needs an API key and the
+        # network. The answer changes no tool names or arguments, so skip it.
+        comet_mcp.utils.supports_paged_queries = lambda: True
         from comet_mcp import tool_loader  # noqa: F401  (registers the tools)
         from comet_mcp.utils import registry
     except ImportError:

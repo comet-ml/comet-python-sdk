@@ -1,7 +1,7 @@
 ---
 name: comet-query
 description: Answer questions from a Comet server's data - find, filter and compare experiments, read metrics, curves, hyperparameters, tags, system info, logs, code and assets, list projects and workspaces, and look up registered models. Uses the Comet MCP server when connected, else comet_ml.API scripts. Use for "which run had the best val accuracy", "compare these experiments", "what learning rate did run X use", "show me the loss curve", "how many experiments are in project Y", "what changed between the last two runs", "which model version is in production". Read-only. Not for logging new runs (use comet-experiments) or building dashboards (use comet-views).
-compatibility: Written against comet_ml 3.59.0 and comet-mcp 1.5. Needs a Comet API key with read access.
+compatibility: Written against comet_ml 3.59.0 and comet-mcp 1.6 (`rank_experiments` is new in 1.6). Needs a Comet API key with read access.
 metadata:
   sdk_version: "3.59.0"
 ---
@@ -32,6 +32,7 @@ neither, get the default with `get_default_workspace` (MCP) or
 | Question | Tool |
 | --- | --- |
 | Which projects exist? | `list_projects(workspace)` |
+| Best / worst / top N runs by a metric | `rank_experiments(project_name, metric_names, workspace, ...)` (comet-mcp 1.6+) |
 | Latest runs | `list_experiments(workspace, project_name, ...)` sorted by start time |
 | Runs with a tag | `find_tagged_experiments(tag, workspace, project_name)` |
 | Runs matching a metric/param condition | `query_experiments(...)` |
