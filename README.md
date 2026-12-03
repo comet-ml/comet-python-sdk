@@ -62,4 +62,5 @@ test suite (`python examples/run_examples.py`).
 - `scripts/check_skills.py`: checks the skills against the synced SDK.
 
 Issues and pull requests are not accepted here; for help, see
-https://www.comet.com/docs/v2/.
+https://www.comet.com/docs/v2/. To report a security issue, see
+[SECURITY.md](SECURITY.md).
